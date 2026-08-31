@@ -67,11 +67,11 @@ enum class C2PixelFormat : uint32_t {
   // 10-bit Tightly-packed and compressed YUV
   kTP10UBWC  = 0x7FA30C09,
   // Venus 10-bit YUV 4:2:0 Planar format
-#ifndef CODEC2_CONFIG_VERSION_2_0
+#if (CODEC2_CONFIG_VERSION_MAJOR == 1)
   kP010      = 0x7FA30C0A,
-#else
+#elif (CODEC2_CONFIG_VERSION_MAJOR == 2)
   kP010      = 54,
-#endif
+#endif // CODEC2_CONFIG_VERSION_MAJOR
   // YVU 4:2:0 Planar (YV12)
   kYV12      = 842094169,
   // NV12 EXT containing 2 frames in single buffer.
@@ -181,10 +181,21 @@ class C2GraphicMemory {
  **/
 class C2Module {
  public:
+  enum class PoolType : uint32_t {
+    kUnspecified,
+    kDefaultLinear,
+    kDefaultGraphic,
+    kLinearContiguous,
+    kLinearNonContiguous,
+    kGraphicContiguous,
+    kGraphicNonContiguous,
+  };
+
   C2Module(std::shared_ptr<C2Component>& component, C2ModeType mode);
   ~C2Module();
 
-  c2_status_t Initialize(std::shared_ptr<IC2Notifier>& notifier);
+  c2_status_t Initialize(std::shared_ptr<IC2Notifier>& notifier,
+                         PoolType pool_type = PoolType::kUnspecified);
 
   std::shared_ptr<C2GraphicMemory> GetGraphicMemory();
   std::shared_ptr<C2LinearMemory> GetLinearMemory();
